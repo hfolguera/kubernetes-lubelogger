@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lubelogger
+  namespace: lubelogger
+  labels:
+    app: lubelogger
+spec:
+  replicas: 1
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app: lubelogger
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: lubelogger
+    spec:
+      containers:
+      - image: ghcr.io/hargata/lubelogger:latest
+        name: lubelogger
+        env:
+        - name: LC_ALL
+          value: es_ES.UTF-8
+        - name: LANG
+          value: es_ES.UTF-8
+        #- name: POSTGRES_CONNECTION
+        #  value: "TODO"
+        ports:
+        - name: lubelogger
+          containerPort: 8080
+        volumeMounts:
+        - name: lubelogger-config-persistent-storage
+          mountPath: /App/config
+        - name: lubelogger-data-persistent-storage
+          mountPath: /App/data
+      volumes:
+      - name: lubelogger-config-persistent-storage
+        persistentVolumeClaim:
+          claimName: lubelogger-config-pv-claim
+      - name: lubelogger-data-persistent-storage
+        persistentVolumeClaim:
+          claimName: lubelogger-data-pv-claim
